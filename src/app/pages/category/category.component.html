@@ -1,0 +1,51 @@
+<!-- src/app/pages/category/category.component.html -->
+<div class="max-w-6xl mx-auto px-4 py-6">
+
+  <!-- Breadcrumb -->
+  <nav class="text-sm text-gray-500 mb-4 flex items-center gap-1">
+    <a routerLink="/" class="hover:text-blue-500 transition-colors no-underline">Beranda</a>
+    <span class="text-gray-300">›</span>
+    <span class="text-gray-700 font-medium">{{ categoryLabel }}</span>
+  </nav>
+
+  <h1 class="text-2xl font-bold text-gray-800 border-l-4 border-blue-500 pl-3 mb-6">
+    {{ categoryLabel }}
+  </h1>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="flex flex-col justify-center items-center h-64 gap-4">
+    <div class="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
+    <p class="text-sm text-gray-400">Memuat berita {{ categoryLabel }}...</p>
+  </div>
+
+  <!-- News list pakai NewsCardComponent variant list -->
+  <div *ngIf="!isLoading && pagedPosts.length > 0" class="space-y-2">
+    <app-news-card *ngFor="let post of pagedPosts" [post]="post" [category]="categoryLabel" [variant]="'list'">
+    </app-news-card>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!isLoading && pagedPosts.length === 0" class="text-center py-16 text-gray-400">
+    <p class="text-sm">Tidak ada berita untuk kategori ini.</p>
+  </div>
+
+  <!-- Pagination -->
+  <div class="flex items-center justify-center gap-2 mt-8 text-sm flex-wrap" *ngIf="totalPages > 1">
+    <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1"
+      class="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-30 hover:bg-gray-50 transition-colors">
+      ← Previous
+    </button>
+    <ng-container *ngFor="let p of pages">
+      <button (click)="goToPage(p)" [class]="p === currentPage
+                ? 'px-3 py-1.5 rounded-lg bg-blue-500 text-white font-bold border border-blue-500'
+                : 'px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors text-gray-600'">
+        {{ p }}
+      </button>
+    </ng-container>
+    <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages"
+      class="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-30 hover:bg-gray-50 transition-colors">
+      Next →
+    </button>
+  </div>
+
+</div>

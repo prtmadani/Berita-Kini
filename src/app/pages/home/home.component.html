@@ -1,0 +1,267 @@
+<!-- src/app/pages/home/home.component.html -->
+
+<!-- Loading spinner -->
+<div *ngIf="loading" class="flex flex-col justify-center items-center h-96 gap-4">
+  <div class="animate-spin rounded-full h-14 w-14 border-4 border-blue-500 border-t-transparent"></div>
+  <p class="text-sm text-gray-400">Memuat berita terkini...</p>
+</div>
+
+<ng-container *ngIf="!loading">
+
+  <!-- Hero Slider -->
+  <app-hero [posts]="headlinePosts"></app-hero>
+
+  <div class="max-w-6xl mx-auto px-4">
+    <hr class="border-gray-100" />
+  </div>
+
+  <!-- Berita Terpopuler (sumber: Antara News) -->
+  <app-popular-news [posts]="popularPosts"></app-popular-news>
+
+  <div class="max-w-6xl mx-auto px-4">
+    <hr class="border-gray-100" />
+  </div>
+
+  <!-- Rekomendasi Untuk Anda -->
+  <section class="max-w-6xl mx-auto px-4 py-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-3">
+      <h2 class="text-lg font-bold text-gray-800 border-l-4 border-blue-500 pl-3">
+        Rekomendasi Untuk Anda
+      </h2>
+
+      <!-- Search bar -->
+      <div
+        class="flex items-center border border-gray-200 rounded-full px-4 py-2 gap-2 w-full md:w-72 focus-within:border-blue-400 transition-colors">
+        <input [(ngModel)]="searchKeyword" (keyup.enter)="onSearch()" placeholder="Cari disini..."
+          class="flex-1 text-sm outline-none bg-transparent text-gray-700 placeholder-gray-400" />
+        <button (click)="onSearch()" class="text-gray-400 hover:text-blue-500 transition-colors">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <path d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" fill="none" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="recommendedPosts.length === 0" class="text-center py-16 text-gray-400">
+      <svg class="w-16 h-16 mx-auto mb-3 fill-current opacity-30" viewBox="0 0 24 24">
+        <path
+          d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+      </svg>
+      <p class="text-sm">Tidak ada berita ditemukan.</p>
+    </div>
+
+    <!-- Grid 4 kolom menggunakan NewsCardComponent -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+      <app-news-card *ngFor="let post of recommendedPosts" [post]="post" [category]="'Nasional'" [variant]="'grid'">
+      </app-news-card>
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex items-center justify-center gap-2 mt-10 text-sm flex-wrap" *ngIf="totalPages > 1">
+      <span class="text-gray-400 text-xs mr-2">
+        Showing {{ (currentPage-1)*pageSize+1 }} to {{ currentPage*pageSize > allRecommended.length ?
+        allRecommended.length : currentPage*pageSize }} of {{ allRecommended.length }} results
+      </span>
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1"
+        class="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-30 hover:bg-gray-50 transition-colors text-gray-600">
+        ← Previous
+      </button>
+      <ng-container *ngFor="let p of visiblePages">
+        <span *ngIf="p === -1" class="px-1 text-gray-400">...</span>
+        <button *ngIf="p !== -1" (click)="goToPage(p)" [class]="p === currentPage
+                  ? 'px-3 py-1.5 rounded-lg bg-blue-500 text-white font-bold border border-blue-500'
+                  : 'px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors text-gray-600'">
+          {{ p }}
+        </button>
+      </ng-container>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages"
+        class="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-30 hover:bg-gray-50 transition-colors text-gray-600">
+        Next →
+      </button>
+    </div>
+  </section>
+
+  <!-- Banner Promo -->
+  <section *ngIf="bannerNews" class="max-w-6xl mx-auto px-4 py-6 mb-6">
+    <div class="
+      group
+      bg-gradient-to-r
+      from-blue-600
+      to-cyan-500
+      rounded-2xl
+      overflow-hidden
+      shadow-xl
+      relative
+    ">
+
+      <!-- BACKGROUND -->
+      <img [src]="bannerNews.image?.large || bannerNews.image?.small" [alt]="bannerNews.title"
+        class="absolute inset-0 w-full h-full object-cover opacity-25" />
+
+      <!-- LEFT BUTTON -->
+      <button (click)="prevBanner()" class="
+        absolute
+        left-3
+        top-1/2
+        -translate-y-1/2
+        z-20
+
+        w-9
+        h-9
+
+        rounded-full
+        bg-white/20
+        backdrop-blur-md
+
+        hover:bg-white/30
+
+        text-white
+        text-sm
+        font-semibold
+
+        flex
+        items-center
+        justify-center
+
+        opacity-0
+        group-hover:opacity-100
+
+        transition-all
+        duration-300
+      ">
+        &lt;
+      </button>
+
+      <!-- RIGHT BUTTON -->
+      <button (click)="nextBanner()" class="
+        absolute
+        right-3
+        top-1/2
+        -translate-y-1/2
+        z-20
+
+        w-9
+        h-9
+
+        rounded-full
+        bg-white/20
+        backdrop-blur-md
+
+        hover:bg-white/30
+
+        text-white
+        text-sm
+        font-semibold
+
+        flex
+        items-center
+        justify-center
+
+        opacity-0
+        group-hover:opacity-100
+
+        transition-all
+        duration-300
+      ">
+        &gt;
+      </button>
+
+      <!-- CONTENT -->
+      <div class="
+        relative
+        z-10
+        p-8
+        md:p-10
+        flex
+        flex-col
+        md:flex-row
+        items-center
+        justify-between
+        gap-6
+      ">
+
+        <!-- LEFT -->
+        <div class="text-white flex-1">
+
+          <p class="uppercase tracking-widest text-xs font-semibold mb-4">
+            CNN Hiburan
+          </p>
+
+          <!-- TITLE -->
+          <h3 class="text-2xl md:text-5xl font-bold leading-tight mb-5">
+            {{ bannerNews.title }}
+          </h3>
+
+          <!-- DESCRIPTION -->
+          <p class="text-sm md:text-base text-blue-100 line-clamp-3 mb-6">
+            {{
+            bannerNews.contentSnippet
+            || bannerNews.description
+            }}
+          </p>
+
+          <!-- BUTTON -->
+          <a [href]="bannerNews.link" target="_blank" class="
+            inline-flex
+            items-center
+            gap-2
+            bg-white
+            text-blue-600
+            px-6
+            py-3
+            rounded-xl
+            text-sm
+            font-semibold
+            hover:bg-blue-50
+            transition
+            no-underline
+          ">
+            Baca Sekarang →
+          </a>
+
+        </div>
+
+        <!-- RIGHT IMAGE -->
+        <img [src]="bannerNews.image?.large || bannerNews.image?.small" [alt]="bannerNews.title" class="
+          rounded-xl
+          w-full
+          md:w-96
+          h-60
+          object-cover
+          shadow-lg
+          flex-shrink-0
+        " />
+
+      </div>
+
+      <!-- INDICATOR -->
+      <div class="
+        absolute
+        bottom-5
+        left-1/2
+        -translate-x-1/2
+        z-20
+        flex
+        items-center
+        gap-2
+      ">
+
+        <span *ngFor="let item of bannerNewsList; let i = index" class="
+          rounded-full
+          transition-all
+          duration-300
+        " [class]="
+          i === currentBannerIndex
+            ? 'w-6 h-2 bg-white'
+            : 'w-2 h-2 bg-white/50'
+        ">
+        </span>
+
+      </div>
+
+    </div>
+  </section>
+
+</ng-container>

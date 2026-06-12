@@ -84,7 +84,8 @@
         "extract-i18n": {
           "builder": "ngx-build-plus:extract-i18n",
           "options": {
-            "browserTarget": "angular-tailwind-boilerplate:build"
+            "browserTarget": "mini-project:build",
+            "proxyConfig": "proxy.conf.json"
           }
         },
         "test": {
@@ -108,5 +109,8 @@
         }
       }
     }
+  },
+  "cli": {
+    "analytics": "60988ec5-da20-4ae7-a62f-3b9db23ba2fe"
   }
 }

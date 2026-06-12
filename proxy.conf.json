@@ -1,0 +1,11 @@
+{
+  "/api-news": {
+    "target": "https://berita-indo-api-next.vercel.app",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api-news": ""
+    },
+    "logLevel": "debug"
+  }
+}

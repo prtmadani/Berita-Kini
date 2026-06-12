@@ -1,0 +1,42 @@
+<!-- src/app/components/popular-news/popular-news.component.html -->
+<section class="max-w-6xl mx-auto px-4 py-6">
+  <h2 class="text-lg font-bold text-gray-800 border-l-4 border-blue-500 pl-3 mb-6">
+    Berita Terpopuler
+  </h2>
+
+  <!-- Skeleton loading jika belum ada data -->
+  <div *ngIf="posts.length === 0" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div *ngFor="let s of [1,2,3]" class="animate-pulse">
+      <div class="w-full h-28 bg-gray-200 rounded-lg mb-2"></div>
+      <div class="h-3 bg-gray-200 rounded w-3/4 mb-1"></div>
+      <div class="h-3 bg-gray-200 rounded w-1/2"></div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div *ngFor="let post of posts; let i = index"
+      class="flex gap-3 items-start p-3 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors group"
+      [routerLink]="['/detail']" [queryParams]="{ link: post.link, title: post.title }">
+
+      <span class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold text-white"
+        [class]="i === 0 ? 'bg-blue-500' : i === 1 ? 'bg-gray-600' : 'bg-gray-400'">
+        {{ i + 1 }}
+      </span>
+
+      <div class="flex-1 min-w-0">
+        <div class="overflow-hidden rounded-lg mb-2 bg-gray-100">
+          <img [src]="post.image?.small || post.image?.large || post.thumbnail || ''" [alt]="post.title"
+            (error)="onImgError($event)"
+            class="w-full h-28 object-cover group-hover:scale-105 transition-transform duration-300" />
+        </div>
+        <h3
+          class="text-sm font-bold text-gray-700 group-hover:text-blue-600 transition-colors leading-snug line-clamp-2">
+          {{ post.title | truncate:90 }}
+        </h3>
+        <p class="text-xs text-blue-500 mt-1 font-medium">
+          Nasional · {{ post.pubDate | indoDate }}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,104 @@
+﻿<div class="max-w-5xl mx-auto px-4 py-6">
+
+  <nav class="text-sm text-gray-500 mb-4">
+    <a routerLink="/" class="hover:text-blue-500">Beranda</a>
+    <span class="mx-2">/</span>
+    <a [routerLink]="'/category/' + category" class="hover:text-blue-500">{{ categoryLabel }}</a>
+    <span class="mx-2">/</span>
+    <span class="text-gray-700">Detail</span>
+  </nav>
+
+  <div class="flex flex-col md:flex-row gap-8">
+    <main class="flex-1">
+      <h1 class="text-2xl font-bold text-gray-800 mb-2">{{ post.title }}</h1>
+
+      <div class="flex items-center gap-2 mb-4">
+        <p class="text-xs text-blue-500 font-semibold">{{ categoryLabel }}</p>
+        <span class="text-gray-300">•</span>
+        <p class="text-xs text-gray-400">{{ post.pubDate | indoDate }}</p>
+      </div>
+
+      <div class="mb-6">
+        <img [src]="post.image?.large || post.image?.small || 'https://placehold.co/800x450?text=Berita'"
+          [alt]="post.title" class="w-full rounded-2xl object-cover max-h-[450px]"
+          onerror="this.src='https://placehold.co/800x450?text=Berita'" />
+
+        <p class="text-xs text-gray-400 mt-2">
+          {{ post.title }}
+        </p>
+      </div>
+
+      <div class="w-full mb-6">
+        <a [href]="post.link" target="_blank"
+          class="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition">
+          Baca Artikel Lengkap
+        </a>
+        <p class="text-xs text-gray-400 mt-2">* Artikel akan dibuka di halaman sumber aslinya.</p>
+      </div>
+
+      <div class="space-y-5 text-[15px] leading-8 text-gray-700">
+        <p class="whitespace-pre-line">
+          {{ post.description || post.contentSnippet }}
+        </p>
+      </div>
+
+      <section class="mt-10 border-t pt-6">
+        <h2 class="text-lg font-bold text-gray-800 border-l-4 border-blue-500 pl-3 mb-4">Komentar</h2>
+        <div class="flex gap-3 mb-6">
+          <div class="w-9 h-9 rounded-full bg-gray-300 flex-shrink-0"></div>
+          <div class="flex-1">
+            <textarea rows="3" placeholder="Apa yang ingin anda tanyakan?"
+              class="w-full border border-gray-200 rounded-lg p-3 text-sm resize-none focus:outline-none focus:border-blue-400"></textarea>
+            <div class="flex justify-end mt-2">
+              <button
+                class="bg-blue-500 hover:bg-blue-600 text-white text-sm px-5 py-1.5 rounded-lg transition">Kirim</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-10 border-t pt-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-gray-800 border-l-4 border-blue-500 pl-3">
+            Berita Terkait · {{ categoryLabel }}
+          </h2>
+          <a [routerLink]="'/category/' + category"
+            class="text-sm text-blue-500 hover:underline border border-blue-500 px-3 py-1 rounded">
+            Lihat Semua
+          </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div *ngFor="let p of relatedPosts" class="cursor-pointer group" [routerLink]="['/detail']"
+            [queryParams]="{ title: p.title, link: p.link, image: p.image?.large || p.image?.small, description: p.description, pubDate: p.pubDate, category: category }">
+            <img [src]="p.image?.small || p.image?.large || 'https://placehold.co/300x200?text=Berita'" [alt]="p.title"
+              class="w-full h-32 object-cover rounded-lg mb-2 group-hover:opacity-90 transition"
+              onerror="this.src='https://placehold.co/300x200?text=Berita'" />
+            <p class="text-sm font-semibold text-gray-700 group-hover:text-blue-600 leading-snug">{{ p.title |
+              truncate:70 }}</p>
+            <p class="text-xs text-blue-500 mt-1">{{ categoryLabel }} · {{ p.pubDate | indoDate }}</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="md:w-64 flex-shrink-0">
+      <h3 class="text-base font-bold text-gray-800 border-l-4 border-blue-500 pl-3 mb-4">Berita Terpopuler</h3>
+      <div *ngIf="isLoading" class="text-sm text-gray-400">Memuat...</div>
+      <div class="space-y-4">
+        <div *ngFor="let p of popularPosts; let i = index"
+          class="flex gap-3 cursor-pointer hover:bg-gray-50 rounded-lg p-1 transition" [routerLink]="['/detail']"
+          [queryParams]="{ link: p.link, title: p.title, image: p.image?.large || p.image?.small, description: p.description, pubDate: p.pubDate, category: category }">
+          <span
+            class="w-6 h-6 rounded-full bg-gray-800 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+            {{ i + 1 }}
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-gray-700 leading-snug hover:text-blue-600">{{ p.title | truncate:65 }}
+            </p>
+            <p class="text-xs text-blue-500 mt-1">{{ categoryLabel }} · {{ p.pubDate | indoDate }}</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
