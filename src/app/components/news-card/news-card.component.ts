@@ -9,8 +9,25 @@ import { NewsPost } from '../../models/news.model';
 export class NewsCardComponent {
   @Input() post!: NewsPost;
   @Input() category = 'Nasional';
-  // 'grid' = card segiempat (rekomendasi), 'list' = horizontal (category page)
   @Input() variant: 'grid' | 'list' = 'grid';
+
+  /**
+   * Konversi label tampilan → slug API
+   * "Gaya Hidup" → "gaya-hidup" (BUKAN "gaya hidup")
+   */
+  get categorySlug(): string {
+    const map: Record<string, string> = {
+      'Gaya Hidup': 'gaya-hidup',
+      'gaya hidup': 'gaya-hidup',
+      'Nasional': 'nasional',
+      'Internasional': 'internasional',
+      'Ekonomi': 'ekonomi',
+      'Olahraga': 'olahraga',
+      'Teknologi': 'teknologi',
+      'Hiburan': 'hiburan',
+    };
+    return map[this.category] ?? this.category.toLowerCase();
+  }
 
   onImgError(event: Event): void {
     const img = event.target as HTMLImageElement;
